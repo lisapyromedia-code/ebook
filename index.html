@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookMind | AI Topic & Outline Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --glass: rgba(255, 255, 255, 0.98);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .container {
+            background: var(--glass);
+            padding: 2.5rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0 0 0.5rem 0;
+            background: linear-gradient(to right, #4f46e5, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle { color: #64748b; margin-bottom: 2rem; font-size: 0.95rem; }
+
+        .input-group { text-align: left; margin-bottom: 1.5rem; }
+        label { display: block; font-weight: 700; margin-bottom: 0.5rem; font-size: 0.8rem; text-transform: uppercase; color: #64748b; }
+
+        select {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 0.8rem;
+            border: 2px solid #e2e8f0;
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Output Card */
+        .result-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 1.2rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: left;
+            min-height: 150px;
+        }
+
+        #topic-display {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        #outline-display {
+            font-size: 0.95rem;
+            color: #475569;
+            line-height: 1.6;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+            display: none; /* Hidden until generated */
+        }
+
+        .outline-item { margin-bottom: 0.5rem; display: flex; align-items: flex-start; }
+        .outline-item::before { content: "•"; color: var(--primary); font-weight: bold; margin-right: 10px; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 0.8rem; }
+        button {
+            padding: 1.1rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .primary-btn { background: var(--primary); color: white; }
+        .primary-btn:hover { transform: translateY(-2px); background: var(--primary-hover); }
+        .secondary-btn { background: transparent; color: #64748b; border: 1px solid #e2e8f0; }
+
+        .pop { animation: popIn 0.4s ease-out; }
+        @keyframes popIn { 
+            0% { transform: translateY(10px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>BookMind</h1>
+    <p class="subtitle">Ebook Topic & Outline Generator</p>
+    
+    <div class="input-group">
+        <label>Select Your Niche</label>
+        <select id="niche-select">
+            <option value="parenting">Parenting</option>
+            <option value="psychology">Psychology</option>
+            <option value="gardening">Gardening</option>
+            <option value="crafting">Crafting</option>
+            <option value="fitness">Fitness</option>
+            <option value="health and wellness">Health & Wellness</option>
+            <option value="diet and nutrition">Diet & Nutrition</option>
+        </select>
+    </div>
+    
+    <div class="result-card">
+        <span id="topic-display">Your idea will appear here...</span>
+        <div id="outline-display"></div>
+    </div>
+
+    <div class="btn-group">
+        <button class="primary-btn" onclick="generateContent()">Generate Topic & Outline</button>
+        <button class="secondary-btn" id="copy-btn" onclick="copyAll()">Copy Everything</button>
+    </div>
+</div>
+
+<script>
+    const data = {
+        "parenting": {
+            topics: ["The Gentle Parenting Revolution", "Raising Resilient Kids", "The Toddler Whisperer"],
+            outlines: ["Foundations of empathy", "Setting healthy boundaries", "Navigating digital distractions"]
+        },
+        "psychology": {
+            topics: ["Unlocking the Subconscious", "The CBT Toolkit", "Emotional Intelligence"],
+            outlines: ["Identifying mental triggers", "Restructuring thought patterns", "Practicing daily mindfulness"]
+        },
+        "gardening": {
+            topics: ["The Urban Homesteader", "Organic Pest Secrets", "Small Space Harvest"],
+            outlines: ["Soil health essentials", "Companion planting techniques", "Seasonal maintenance schedules"]
+        },
+        "crafting": {
+            topics: ["Modern Macramé Guide", "The Upcycled Home", "Mastering Watercolor"],
+            outlines: ["Essential tools and materials", "Step-by-step project builds", "Turning hobbies into a brand"]
+        },
+        "fitness": {
+            topics: ["The 15-Minute Athlete", "Hybrid Training Secrets", "Bodyweight Mastery"],
+            outlines: ["Optimizing workout efficiency", "Recovery and injury prevention", "Progression tracking methods"]
+        },
+        "health and wellness": {
+            topics: ["The Holistic Sleep Reset", "Digital Detox Plan", "The Longevity Blueprint"],
+            outlines: ["Optimizing your environment", "Breaking screen addiction", "Daily vitality rituals"]
+        },
+        "diet and nutrition": {
+            topics: ["The Anti-Inflammatory Kitchen", "Fueling Performance", "Meal Prep Mastery"],
+            outlines: ["Core nutritional science", "Smart grocery shopping hacks", "7-day customized meal plans"]
+        }
+    };
+
+    function generateContent() {
+        const selected = document.getElementById('niche-select').value;
+        const topicDisp = document.getElementById('topic-display');
+        const outlineDisp = document.getElementById('outline-display');
+        
+        const niche = data[selected];
+        const topic = niche.topics[Math.floor(Math.random() * niche.topics.length)];
+        
+        topicDisp.innerText = topic;
+        
+        // Build Outline HTML
+        let outlineHTML = "<strong>Book Breakdown:</strong><br><br>";
+        niche.outlines.forEach(item => {
+            outlineHTML += `<div class="outline-item">${item}</div>`;
+        });
+        
+        outlineDisp.innerHTML = outlineHTML;
+        outlineDisp.style.display = "block";
+        
+        document.querySelector('.result-card').classList.remove('pop');
+        void document.querySelector('.result-card').offsetWidth;
+        document.querySelector('.result-card').classList.add('pop');
+    }
+
+    function copyAll() {
+        const topic = document.getElementById('topic-display').innerText;
+        const outline = document.getElementById('outline-display').innerText;
+        if(topic.includes("Your idea")) return;
+
+        const fullText = `${topic}\n\n${outline}`;
+        navigator.clipboard.writeText(fullText);
+        
+        const btn = document.getElementById('copy-btn');
+        btn.innerText = "✓ Copied to Clipboard!";
+        setTimeout(() => btn.innerText = "Copy Everything", 2000);
+    }
+</script>
+
+</body>
+</html>
